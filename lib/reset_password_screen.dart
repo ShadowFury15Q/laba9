@@ -7,15 +7,22 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final f = GlobalKey<FormState>();
+  final email = TextEditingController();
 
-  @override
-  void dispose() { _email.dispose(); super.dispose(); }
+  String? vReq(String? v) => (v == null || v.trim().isEmpty) ? 'Обовʼязкове поле' : null;
+  String? vEmail(String? v) {
+    final e = v?.trim() ?? '';
+    if (e.isEmpty) return 'Обовʼязкове поле';
+    final re = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+    return re.hasMatch(e) ? null : 'Некоректний email';
+  }
 
-  void _submit() {
-    if (_form.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Лист на відновлення надіслано')));
+  void submit() {
+    if (f.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Лінк на відновлення надіслано на: ${email.text.trim()}')),
+      );
       Navigator.pop(context);
     }
   }
@@ -30,24 +37,22 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
-              key: _form,
+              key: f,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
+                    controller: email,
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Введи email';
-                      final ok = RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(v);
-                      return ok ? null : 'Невірний email';
-                    },
+                    keyboardType: TextInputType.emailAddress,
+                    validator: vEmail,
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(onPressed: _submit, child: const Text('Надіслати посилання')),
+                  ElevatedButton(onPressed: submit, child: const Text('Надіслати лінк')),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('На екран логіну'),
                   ),
                 ],
               ),

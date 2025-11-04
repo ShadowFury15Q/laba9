@@ -7,17 +7,29 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _pass = TextEditingController();
+  final f = GlobalKey<FormState>();
+  final name = TextEditingController();
+  final email = TextEditingController();
+  final pass = TextEditingController();
 
-  @override
-  void dispose() { _name.dispose(); _email.dispose(); _pass.dispose(); super.dispose(); }
+  String? vReq(String? v) => (v == null || v.trim().isEmpty) ? 'Обовʼязкове поле' : null;
+  String? vEmail(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Обовʼязкове поле';
+    final r = RegExp(r'^[\w\.\-]+@[\w\-]+\.[\w\.\-]+$');
+    if (!r.hasMatch(v.trim())) return 'Невірний email';
+    return null;
+  }
+  String? vPass(String? v) {
+    if (v == null || v.isEmpty) return 'Обовʼязкове поле';
+    if (v.length < 7) return 'Пароль від 7 символів';
+    return null;
+  }
 
-  void _submit() {
-    if (_form.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Акаунт створено')));
+  void submit() {
+    if (f.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Реєстрація пройшла (демо)')),
+      );
       Navigator.pop(context);
     }
   }
@@ -32,40 +44,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
-              key: _form,
+              key: f,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextFormField(
-                    controller: _name,
-                    decoration: const InputDecoration(labelText: "Ім'я"),
-                    validator: (v) => (v == null || v.isEmpty) ? "Введи ім'я" : null,
+                    controller: name,
+                    decoration: const InputDecoration(labelText: 'Імʼя користувача'),
+                    validator: vReq,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _email,
+                    controller: email,
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Введи email';
-                      final ok = RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(v);
-                      return ok ? null : 'Невірний email';
-                    },
+                    validator: vEmail,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _pass,
+                    controller: pass,
                     obscureText: true,
                     decoration: const InputDecoration(labelText: 'Пароль'),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Введи пароль';
-                      return v.length >= 6 ? null : 'Мінімум 6 символів';
-                    },
+                    validator: vPass,
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(onPressed: _submit, child: const Text('Створити акаунт')),
+                  ElevatedButton(onPressed: submit, child: const Text('Create account')),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Назад до логіну'),
                   ),
                 ],
               ),

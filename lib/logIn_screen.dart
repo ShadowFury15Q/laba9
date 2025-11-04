@@ -7,75 +7,71 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _pass = TextEditingController();
+  final f = GlobalKey<FormState>();
+  final email = TextEditingController();
+  final pass = TextEditingController();
 
-  @override
-  void dispose() { _email.dispose(); _pass.dispose(); super.dispose(); }
+  String? vEmail(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Обовʼязкове поле';
+    final r = RegExp(r'^[\w\.\-]+@[\w\-]+\.[\w\.\-]+$');
+    if (!r.hasMatch(v.trim())) return 'Невірний email';
+    return null;
+  }
 
-  void _submit() {
-    if (_form.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Успішна авторизація')));
+  String? vPass(String? v) {
+    if (v == null || v.isEmpty) return 'Обовʼязкове поле';
+    if (v.length < 7) return 'Пароль від 7 символів';
+    return null;
+  }
+
+  void submit() {
+    if (f.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Успішний логін (демо)')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Увійти')),
+      appBar: AppBar(title: const Text('Авторизація')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
-              key: _form,
+              key: f,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const FlutterLogo(size: 72),
+                  const SizedBox(height: 16),
                   TextFormField(
-                    controller: _email,
+                    controller: email,
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Введи email';
-                      final ok = RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(v);
-                      return ok ? null : 'Невірний email';
-                    },
+                    validator: vEmail,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _pass,
+                    controller: pass,
                     obscureText: true,
                     decoration: const InputDecoration(labelText: 'Пароль'),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Введи пароль';
-                      return v.length >= 6 ? null : 'Мінімум 6 символів';
-                    },
+                    validator: vPass,
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(onPressed: _submit, child: const Text('Увійти')),
+                  ElevatedButton(onPressed: submit, child: const Text('Login')),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => Navigator.pushNamed(context, '/register'),
+                    child: const Text('Sign up'),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pushNamed(context, '/register'),
-                          child: const Text('Реєстрація'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () => Navigator.pushNamed(context, '/reset'),
-                          child: const Text('Відновити пароль'),
-                        ),
-                      ),
-                    ],
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/reset'),
+                    child: const Text('Reset password'),
                   ),
                 ],
               ),

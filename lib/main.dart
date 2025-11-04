@@ -4,13 +4,14 @@ import 'login_screen.dart';
 import 'register_screen.dart';
 import 'reset_password_screen.dart';
 
-void main() => runApp(const App());
+void main() => runApp(const AppRoot());
 
-class App extends StatelessWidget {
-  const App({super.key});
+class AppRoot extends StatelessWidget {
+  const AppRoot({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Auth UI',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       routes: {
